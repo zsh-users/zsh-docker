@@ -18,7 +18,7 @@ RUN install_packages curl \
                      patch
 RUN curl -L https://api.github.com/repos/zsh-users/zsh/tarball/$ref | tar xz --strip=1
 
-COPY *.patch ./
+COPY patches/* ./
 RUN for p in *.patch; do patch -s -p1 -r /dev/null -i $p || true; done
 
 RUN ./Util/preconfig
