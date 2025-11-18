@@ -1,4 +1,4 @@
-FROM bitnami/minideb:buster AS builder
+FROM bitnami/minideb:trixie AS builder
 ARG ref=master
 WORKDIR /tmp/zsh-build
 RUN install_packages curl \
@@ -7,9 +7,9 @@ RUN install_packages curl \
                      make \
                      libtool \
                      libcap-dev \
-                     libtinfo5 \
-                     libncursesw5-dev \
-                     libpcre3-dev \
+                     libtinfo6 \
+                     libncurses-dev \
+                     libpcre2-dev \
                      libgdbm-dev \
                      yodl \
                      groff \
@@ -45,13 +45,13 @@ RUN yes '' | adduser --shell /bin/sh --home /tmp/zsh-build --disabled-login --di
 RUN chown -R zshtest /tmp/zsh-build
 RUN su - zshtest -c 'timeout 120 make test' || true
 
-FROM bitnami/minideb:buster
+FROM bitnami/minideb:trixie
 LABEL maintainer="https://github.com/zsh-users/zsh-docker"
 WORKDIR /
 COPY --from=builder /tmp/zsh-install /
 RUN install_packages libcap2 \
-                     libtinfo5 \
-                     libncursesw5 \
-                     libpcre3 \
+                     libtinfo6 \
+                     libncursesw6 \
+                     libpcre2-8-0 \
                      libgdbm6
 CMD ["/usr/bin/zsh","-l"]
