@@ -1,4 +1,4 @@
-FROM bitnami/minideb:buster AS builder
+FROM bitnami/minideb:bookworm AS builder
 ARG ref=master
 WORKDIR /tmp/zsh-build
 RUN install_packages curl \
@@ -45,7 +45,7 @@ RUN yes '' | adduser --shell /bin/sh --home /tmp/zsh-build --disabled-login --di
 RUN chown -R zshtest /tmp/zsh-build
 RUN su - zshtest -c 'timeout 120 make test' || true
 
-FROM bitnami/minideb:buster
+FROM bitnami/minideb:bookworm
 LABEL maintainer="https://github.com/zsh-users/zsh-docker"
 WORKDIR /
 COPY --from=builder /tmp/zsh-install /
