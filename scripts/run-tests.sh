@@ -4,6 +4,9 @@
 # report file, which is empty if all tests pass.
 set -eu
 
+# Docker exports build arguments, and zsh tests use a variable named "ref"
+unset ref tests
+
 mode=$1
 report=$2
 log=/tmp/zsh-tests.log
