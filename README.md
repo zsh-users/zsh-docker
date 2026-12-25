@@ -12,7 +12,10 @@ The images are based on [`minideb`](https://hub.docker.com/r/bitnami/minideb), a
 | Version                                                                 | To execute                           |
 | ----------------------------------------------------------------------- | ------------------------------------ |
 | [zsh master](https://hub.docker.com/r/zshusers/zsh/tags) (weekly build) | `docker run -it zshusers/zsh:master` |
-| [5.9](https://hub.docker.com/r/zshusers/zsh/tags) (latest)              | `docker run -it zshusers/zsh:5.9`    |
+| [5.9.3](https://hub.docker.com/r/zshusers/zsh/tags) (latest, weekly build) | `docker run -it zshusers/zsh:5.9.3`  |
+| [5.9.2](https://hub.docker.com/r/zshusers/zsh/tags)                     | `docker run -it zshusers/zsh:5.9.2`  |
+| [5.9.1](https://hub.docker.com/r/zshusers/zsh/tags)                     | `docker run -it zshusers/zsh:5.9.1`  |
+| [5.9](https://hub.docker.com/r/zshusers/zsh/tags)                       | `docker run -it zshusers/zsh:5.9`    |
 | [5.8.1](https://hub.docker.com/r/zshusers/zsh/tags)                     | `docker run -it zshusers/zsh:5.8.1`  |
 | [5.8](https://hub.docker.com/r/zshusers/zsh/tags)                       | `docker run -it zshusers/zsh:5.8`    |
 | [5.7.1](https://hub.docker.com/r/zshusers/zsh/tags)                     | `docker run -it zshusers/zsh:5.7.1`  |
@@ -53,7 +56,6 @@ Development
 
 To build images, the requirements are:
 
- * [GNU make](https://www.gnu.org/software/make)
  * [Docker](https://www.docker.com) (>=18)
 
 To build an image of zsh's current `master` branch:
@@ -66,8 +68,18 @@ To build an image of a branch (see all branches [here](https://github.com/zsh-us
 
 To build an image of a tag (see all tags [here](https://github.com/zsh-users/zsh/tags)):
 
-    docker build --tag zshusers/zsh:5.7.1 --build-arg ref=zsh-5.7.1 .
+    docker build --tag zshusers/zsh:5.9.3 --build-arg ref=zsh-5.9.3 .
+
+Versions older than 5.9.1 must be built on Debian bookworm:
+
+    docker build --tag zshusers/zsh:5.7.1 --build-arg ref=zsh-5.7.1 --build-arg debian=bookworm .
 
 To build an image of a commit:
 
     docker build --tag zshusers/zsh:mytag --build-arg ref=8abbaefaee7af75943b2b427205d0ec4a52a9b7b .
+
+To check that an image works:
+
+    scripts/smoke-test.sh zshusers/zsh:mytag
+
+The published versions are listed in [`versions.json`](versions.json).
