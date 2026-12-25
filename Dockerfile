@@ -1,25 +1,39 @@
-FROM bitnami/minideb:buster AS builder
-ARG ref=master
-WORKDIR /tmp/zsh-build
-RUN install_packages curl \
-                     ca-certificates \
-                     autoconf \
-                     make \
-                     libtool \
-                     libcap-dev \
-                     libtinfo5 \
-                     libncursesw5-dev \
-                     libpcre3-dev \
-                     libgdbm-dev \
-                     yodl \
-                     groff \
-                     man-db \
-                     texinfo \
-                     patch
-RUN curl -L https://api.github.com/repos/zsh-users/zsh/tarball/$ref | tar xz --strip=1
+# Debian release to build on. zsh versions older than 5.9.1 need "bookworm": they
+# use PCRE1, and do not compile with the toolchain of newer releases.
+ARG debian=trixie
 
-COPY *.patch ./
-RUN for p in *.patch; do patch -s -p1 -r /dev/null -i $p || true; done
+FROM bitnami/minideb:${debian} AS builder
+WORKDIR /tmp/zsh-build
+RUN . /etc/os-release; \
+    case "$VERSION_CODENAME" in \
+      bookworm) pcre=libpcre3-dev ;; \
+      *) pcre=libpcre2-dev ;; \
+    esac; \
+    install_packages autoconf \
+                     bsdextrautils \
+                     ca-certificates \
+                     gcc \
+                     git \
+                     groff \
+                     libc6-dev \
+                     libcap-dev \
+                     libgdbm-dev \
+                     libncurses-dev \
+                     libtool \
+                     make \
+                     man-db \
+                     $pcre \
+                     texinfo \
+                     yodl
+
+ARG ref=master
+# ZSH_PATCHLEVEL and apply-patches.sh need the commit history, but not old files
+RUN git clone --quiet --filter=blob:none --no-checkout https://github.com/zsh-users/zsh . \
+ && git -c advice.detachedHead=false checkout "$ref"
+
+COPY scripts/apply-patches.sh /tmp/
+COPY patches /tmp/patches
+RUN /tmp/apply-patches.sh /tmp/patches
 
 RUN ./Util/preconfig
 RUN build_platform=x86_64; \
@@ -32,26 +46,39 @@ RUN build_platform=x86_64; \
                 --prefix /usr \
                 --enable-pcre \
                 --enable-cap \
+                --enable-gdbm \
                 --enable-multibyte \
                 --with-term-lib='ncursesw tinfo' \
                 --with-tcsetpgrp
 RUN make
 RUN make -C Etc all FAQ FAQ.html
-RUN if test $ref = "master" ; then install_packages cm-super-minimal texlive-fonts-recommended texlive-latex-base texlive-latex-recommended ghostscript bsdmainutils ; fi
-RUN if test $ref = "master" ; then make -C Doc everything ; fi
+RUN if test "$ref" = "master" ; then install_packages cm-super-minimal texlive-fonts-recommended texlive-latex-base texlive-latex-recommended ghostscript ; fi
+RUN if test "$ref" = "master" ; then make -C Doc everything ; fi
 RUN make install DESTDIR=/tmp/zsh-install
 RUN make install.info DESTDIR=/tmp/zsh-install || true
-RUN yes '' | adduser --shell /bin/sh --home /tmp/zsh-build --disabled-login --disabled-password zshtest
-RUN chown -R zshtest /tmp/zsh-build
-RUN su - zshtest -c 'timeout 120 make test' || true
 
-FROM bitnami/minideb:buster
+# "strict" fails the build on test failures, "report" only describes them in the
+# test-report stage: versions up to 5.2 hang in tests of the line editor.
+ARG tests=report
+COPY scripts/run-tests.sh /tmp/
+RUN useradd --create-home zshtest && chown -R zshtest /tmp/zsh-build
+RUN /tmp/run-tests.sh "$tests" /tmp/test-report.txt
+
+FROM scratch AS test-report
+COPY --from=builder /tmp/test-report.txt /
+
+FROM bitnami/minideb:${debian}
 LABEL maintainer="https://github.com/zsh-users/zsh-docker"
 WORKDIR /
 COPY --from=builder /tmp/zsh-install /
-RUN install_packages libcap2 \
-                     libtinfo5 \
-                     libncursesw5 \
-                     libpcre3 \
-                     libgdbm6
+RUN . /etc/os-release; \
+    case "$VERSION_CODENAME" in \
+      bookworm) pcre=libpcre3 ;; \
+      *) pcre=libpcre2-8-0 ;; \
+    esac; \
+    install_packages libcap2 \
+                     libgdbm6 \
+                     libncursesw6 \
+                     $pcre \
+                     libtinfo6
 CMD ["/usr/bin/zsh","-l"]
