@@ -11,8 +11,8 @@ The images are based on [`minideb`](https://hub.docker.com/r/bitnami/minideb), a
 
 | Version                                                                 | To execute                           |
 | ----------------------------------------------------------------------- | ------------------------------------ |
-| [zsh master](https://hub.docker.com/r/zshusers/zsh/tags) (weekly build) | `docker run -it zshusers/zsh:master` |
-| [5.9.3](https://hub.docker.com/r/zshusers/zsh/tags) (latest, weekly build) | `docker run -it zshusers/zsh:5.9.3`  |
+| [zsh master](https://hub.docker.com/r/zshusers/zsh/tags)                | `docker run -it zshusers/zsh:master` |
+| [5.9.3](https://hub.docker.com/r/zshusers/zsh/tags) (latest)            | `docker run -it zshusers/zsh:5.9.3`  |
 | [5.9.2](https://hub.docker.com/r/zshusers/zsh/tags)                     | `docker run -it zshusers/zsh:5.9.2`  |
 | [5.9.1](https://hub.docker.com/r/zshusers/zsh/tags)                     | `docker run -it zshusers/zsh:5.9.1`  |
 | [5.9](https://hub.docker.com/r/zshusers/zsh/tags)                       | `docker run -it zshusers/zsh:5.9`    |
@@ -49,6 +49,8 @@ The images are based on [`minideb`](https://hub.docker.com/r/bitnami/minideb), a
 | [4.3.13](https://hub.docker.com/r/zshusers/zsh/tags)                    | `docker run -it zshusers/zsh:4.3.13` |
 | [4.3.12](https://hub.docker.com/r/zshusers/zsh/tags)                    | `docker run -it zshusers/zsh:4.3.12` |
 | [4.3.11](https://hub.docker.com/r/zshusers/zsh/tags)                    | `docker run -it zshusers/zsh:4.3.11` |
+
+All images are rebuilt weekly to get Debian security updates.
 
 
 Development

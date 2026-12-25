@@ -5,6 +5,7 @@ on:
     branches: [master]
   pull_request:
   schedule:
+    # Weekly, to get zsh master and Debian security updates
     - cron: '0 0 * * 0'
   workflow_dispatch:
 
@@ -25,21 +26,16 @@ jobs:
   versions:
     runs-on: ubuntu-latest
     outputs:
-      versions: ${{ steps.select.outputs.versions }}
+      versions: ${{ steps.list.outputs.versions }}
     steps:
       - name: Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
 
-      # Scheduled builds only refresh the versions flagged as "weekly"
-      - name: Select versions to build
-        id: select
-        run: |
-          versions=$(jq -c 'map(select(.weekly or $all))' --argjson all "$ALL" versions.json)
-          echo "versions=$versions" >> "$GITHUB_OUTPUT"
-        env:
-          ALL: ${{ github.event_name != 'schedule' }}
+      - name: List versions to build
+        id: list
+        run: echo "versions=$(jq -c . versions.json)" >> "$GITHUB_OUTPUT"
 
   build:
     needs: versions
