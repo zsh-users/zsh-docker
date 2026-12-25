@@ -8,12 +8,13 @@ mode=$1
 report=$2
 log=/tmp/zsh-tests.log
 limit=300
-[ "$mode" = strict ] && limit=900
+[ "$mode" = strict ] && limit=600
 
 # Some tests need a terminal: without one, interactive shells print prompts to
-# stderr, which the tests compare.
+# stderr, which the tests compare. timeout must stay outside of the terminal: it
+# runs its command in the background, where interactive shells hang.
 status=0
-su zshtest -c "script -qec 'timeout $limit make test' $log" < /dev/null || status=$?
+su zshtest -c "timeout $limit script -qec 'make test' $log" < /dev/null || status=$?
 
 : > "$report"
 [ "$status" -eq 0 ] && exit 0
