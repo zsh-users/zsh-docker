@@ -57,15 +57,15 @@ RUN if test "$ref" = "master" ; then make -C Doc everything ; fi
 RUN make install DESTDIR=/tmp/zsh-install
 RUN make install.info DESTDIR=/tmp/zsh-install || true
 
-# "strict" fails the build on test failures, anything else only reports them:
-# versions up to 5.2 hang in tests that use a TTY.
+# "strict" fails the build on test failures, "report" only describes them in the
+# test-report stage: versions up to 5.2 hang in tests of the line editor.
 ARG tests=report
+COPY scripts/run-tests.sh /tmp/
 RUN useradd --create-home zshtest && chown -R zshtest /tmp/zsh-build
-RUN if test "$tests" = "strict" ; then \
-      su zshtest -c 'timeout 900 make test' ; \
-    else \
-      su zshtest -c 'timeout 300 make test' || echo "WARNING: zsh tests failed" ; \
-    fi
+RUN /tmp/run-tests.sh "$tests" /tmp/test-report.txt
+
+FROM scratch AS test-report
+COPY --from=builder /tmp/test-report.txt /
 
 FROM bitnami/minideb:${debian}
 LABEL maintainer="https://github.com/zsh-users/zsh-docker"

@@ -91,6 +91,24 @@ jobs:
             ref=${{ matrix.version.ref }}
             tests=${{ matrix.version.tests }}
 
+      # Reuses the layers built above
+      - name: Get test report
+        uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7.4.0
+        with:
+          context: .
+          target: test-report
+          build-args: *build-args
+          outputs: type=local,dest=test-report
+
+      - name: Show test failures
+        run: |
+          if [ -s test-report/test-report.txt ]; then
+            echo "::warning title=zsh $VERSION tests ($ARCH)::$(cat test-report/test-report.txt)"
+          fi
+        env:
+          VERSION: ${{ matrix.version.version }}
+          ARCH: ${{ matrix.arch }}
+
       - name: Smoke test image
         run: scripts/smoke-test.sh zsh:test "$EXPECTED_VERSION"
         env:
